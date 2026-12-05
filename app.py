@@ -13,6 +13,100 @@ import orders
 BASE = Path(__file__).resolve().parent
 logger = logging.getLogger('catalog.app')
 
+HIDDEN_NAMES = frozenset({'Kilian Angels Share'})
+
+
+def _find_assign(tree, name):
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == name
+            for target in node.targets
+        ):
+            return node
+    return None
+
+
+def _entry_name(elt):
+    if (
+        isinstance(elt, ast.Tuple)
+        and elt.elts
+        and isinstance(elt.elts[0], ast.Constant)
+        and isinstance(elt.elts[0].value, str)
+    ):
+        return elt.elts[0].value
+    return None
+
+
+def _strip_hidden(tree):
+    catalog_node = _find_assign(tree, 'CATALOG')
+    if catalog_node is None or not isinstance(catalog_node.value, (ast.List, ast.Tuple)):
+        raise ValueError('CATALOG не найден')
+
+    elts = catalog_node.value.elts
+    keep = [i for i, elt in enumerate(elts) if _entry_name(elt) not in HIDDEN_NAMES]
+
+    if len(keep) == len(elts):
+        return
+
+    words_node = _find_assign(tree, 'NAME_WORDS')
+    if words_node is not None:
+        if (
+            not isinstance(words_node.value, (ast.List, ast.Tuple))
+            or len(words_node.value.elts) != len(elts)
+        ):
+            raise ValueError('NAME_WORDS не совпадает с CATALOG')
+        words_node.value.elts = [words_node.value.elts[i] for i in keep]
+
+    catalog_node.value.elts = [elts[i] for i in keep]
+    remaining = {_entry_name(elts[i]) for i in keep}
+    remaining.discard(None)
+
+    def brand_has_items(key):
+        return (
+            isinstance(key, ast.Constant)
+            and isinstance(key.value, str)
+            and any(name.startswith(key.value + ' ') for name in remaining)
+        )
+
+    brands_node = _find_assign(tree, 'BRAND_WORDS')
+    if brands_node is not None:
+        value = brands_node.value
+        if isinstance(value, ast.Dict):
+            pairs = [
+                (key, val)
+                for key, val in zip(value.keys, value.values)
+                if not (isinstance(key, ast.Constant) and isinstance(key.value, str))
+                or brand_has_items(key)
+            ]
+            value.keys = [key for key, _ in pairs]
+            value.values = [val for _, val in pairs]
+        elif isinstance(value, (ast.List, ast.Tuple)):
+            value.elts = [
+                elt for elt in value.elts
+                if not (isinstance(elt, ast.Constant) and isinstance(elt.value, str))
+                or brand_has_items(elt)
+            ]
+
+
+def _run_main():
+    path = BASE / 'main.py'
+
+    try:
+        tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+        _strip_hidden(tree)
+        code = compile(tree, str(path), 'exec')
+    except Exception:
+        logger.exception('Не удалось скрыть позиции каталога в боте; main.py запущен без изменений')
+        runpy.run_path(str(path), run_name='__main__')
+        return
+
+    namespace = {
+        '__name__': '__main__',
+        '__file__': str(path),
+        '__builtins__': __builtins__,
+    }
+    exec(code, namespace)
+
 
 def _safe_photo_path(raw):
     if not raw:
@@ -93,6 +187,9 @@ def load_catalog():
             logger.warning('Пропущена некорректная запись каталога #%s: %s', index, exc)
             continue
 
+        if name in HIDDEN_NAMES:
+            continue
+
         image = None
         if photo:
             photo_path = _safe_photo_path(str(photo))
@@ -133,6 +230,9 @@ def load_catalog():
     for arrival in arrivals:
         if not isinstance(arrival, dict) or not arrival.get('name'):
             logger.warning('Пропущена некорректная запись новинок: %r', arrival)
+            continue
+
+        if arrival['name'] in HIDDEN_NAMES:
             continue
 
         if arrival['name'] not in existing_names:
@@ -404,7 +504,7 @@ photo.src='/assets/nota59-banner.jpg?v=cd5b4d08';hero.prepend(photo);hero.queryS
     server_thread.start()
 
     try:
-        runpy.run_path(str(BASE / 'main.py'), run_name='__main__')
+        _run_main()
     except SystemExit:
         raise
     except BaseException:
