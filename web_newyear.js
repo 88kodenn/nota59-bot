@@ -9,7 +9,40 @@ const style=document.createElement('style');
 style.id='n59-newyear-style';
 style.textContent='#n59-garland{position:fixed;left:0;top:0;width:100%;height:34px;pointer-events:none;z-index:60;overflow:hidden}#n59-garland svg{display:block;width:100%;height:34px}#n59-snow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:59}.n59-bulb{animation:n59-tw 2.6s ease-in-out infinite;filter:drop-shadow(0 0 3px currentColor)}@keyframes n59-tw{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.n59-bulb{animation:none}}';
 document.head.appendChild(style);
+const frostStyle=document.createElement('style');
+frostStyle.id='n59-frost-style';
+frostStyle.textContent='.n59-frost{position:fixed;width:150px;height:150px;pointer-events:none;z-index:58;background:radial-gradient(circle at 0 0,rgba(215,232,255,.30) 0,rgba(215,232,255,.11) 45%,rgba(215,232,255,0) 72%);animation:n59-fr 9s ease-in-out infinite}.n59-frost svg{display:block;width:100%;height:100%}.n59-frost.tl{top:0;left:0}.n59-frost.tr{top:0;right:0;transform:scaleX(-1)}.n59-frost.bl{bottom:0;left:0;transform:scaleY(-1)}.n59-frost.br{bottom:0;right:0;transform:scale(-1,-1)}@keyframes n59-fr{0%,100%{opacity:.78}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.n59-frost{animation:none}}';
+document.head.appendChild(frostStyle);
 const COLORS=['#f5d58a','#ffb347','#fff3d1','#e8a24a','#f0c46c'];
+function crystalPath(){
+ let d='';
+ const arm=(x,y,ang,len,depth)=>{
+  const x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len;
+  d+=`M${x.toFixed(1)} ${y.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  if(depth>0){
+   for(const f of [0.4,0.7]){
+    const bx=x+(x2-x)*f,by=y+(y2-y)*f;
+    arm(bx,by,ang+0.9,len*0.38,depth-1);
+    arm(bx,by,ang-0.9,len*0.38,depth-1);
+   }
+  }
+ };
+ arm(0,0,Math.PI/4,120,2);
+ arm(0,0,0.2,90,2);
+ arm(0,0,Math.PI/2-0.2,90,2);
+ return d;
+}
+function buildFrost(){
+ const d=crystalPath();
+ const dots=[[40,36],[72,62],[24,78],[96,28],[58,18],[18,44]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='1.1' fill='#eaf4ff' fill-opacity='.7'/>`).join('');
+ for(const pos of ['tl','tr','bl','br']){
+  const el=document.createElement('div');
+  el.className='n59-frost '+pos;
+  el.setAttribute('aria-hidden','true');
+  el.innerHTML=`<svg xmlns='${NS}' viewBox='0 0 150 150' aria-hidden='true'><path d='${d}' fill='none' stroke='#e6f1ff' stroke-opacity='.6' stroke-width='.9' stroke-linecap='round'/>${dots}</svg>`;
+  document.body.appendChild(el);
+ }
+}
 const garland=document.createElement('div');
 garland.id='n59-garland';
 garland.setAttribute('aria-hidden','true');
@@ -86,6 +119,7 @@ function start(){
 }
 function mount(){
  if(!document.body)return;
+ buildFrost();
  buildGarland();
  document.body.appendChild(garland);
  let rt=0;
