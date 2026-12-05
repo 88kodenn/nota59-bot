@@ -165,3 +165,21 @@ window.renderPyramid=function(p){
  root.hidden=false;
 };
 })();
+(()=>{
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const norm=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е');
+const ART={
+'трюфель':`<defs><radialGradient id='__ID__' cx='35%' cy='30%' r='80%'><stop offset='0' stop-color='#7a6050'/><stop offset='.55' stop-color='#33241b'/><stop offset='1' stop-color='#0f0805'/></radialGradient></defs><path d='M9 38c-2-13 9-23 22-24 9-1 14 3 19 7 7 5 9 12 7 20-2 9-11 14-22 14-13 0-24-5-26-17z' fill='url(#__ID__)' stroke='#a98b72' stroke-opacity='.45' stroke-width='1'/><path d='M18 28l5 3-2 6M30 22l3 5-4 4M42 28l-4 4 3 6M26 44l5-3 5 4M16 40l5 1' stroke='#9c8068' stroke-opacity='.55' stroke-width='1.2' fill='none' stroke-linecap='round'/><circle cx='24' cy='24' r='1.3' fill='#b59b84'/><circle cx='38' cy='36' r='1.2' fill='#b59b84'/><circle cx='30' cy='46' r='1.1' fill='#b59b84'/><ellipse cx='25' cy='23' rx='7' ry='4' fill='#fff' opacity='.12' transform='rotate(-25 25 23)'/>`,
+'темный шоколад':`<defs><linearGradient id='__ID__' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#6a4333'/><stop offset='1' stop-color='#2a1710'/></linearGradient></defs><g transform='rotate(-10 32 32)'><rect x='10' y='12' width='36' height='32' rx='3' fill='url(#__ID__)' stroke='#9a6a52' stroke-opacity='.5'/><path d='M22 12v32M34 12v32M10 23h36M10 34h36' stroke='#150a06' stroke-width='1.6'/><path d='M12 14h8M24 14h8M36 14h8' stroke='#b98467' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/><path d='M40 48l12-3 3 9-14 3z' fill='url(#__ID__)' stroke='#9a6a52' stroke-opacity='.5'/></g>`,
+'черная орхидея':`<defs><radialGradient id='__ID__' cx='50%' cy='35%' r='70%'><stop offset='0' stop-color='#8a4aa8'/><stop offset='.6' stop-color='#3a0f52'/><stop offset='1' stop-color='#12031c'/></radialGradient></defs><g fill='url(#__ID__)' stroke='#b784d0' stroke-opacity='.55' stroke-width='.8'><ellipse cx='32' cy='17' rx='7' ry='13'/><ellipse cx='32' cy='17' rx='7' ry='13' transform='rotate(120 32 32)'/><ellipse cx='32' cy='17' rx='7' ry='13' transform='rotate(240 32 32)'/><ellipse cx='32' cy='19' rx='10' ry='12' transform='rotate(70 32 32)'/><ellipse cx='32' cy='19' rx='10' ry='12' transform='rotate(-70 32 32)'/></g><ellipse cx='32' cy='39' rx='7' ry='8' fill='#6b2a8a' stroke='#c79ae0' stroke-opacity='.6' stroke-width='.8'/><path d='M29 36q3 3 6 0' stroke='#e3c2f0' stroke-opacity='.6' fill='none'/><circle cx='32' cy='30' r='3.5' fill='#d9b8e8' fill-opacity='.85'/>`
+};
+let n=0;
+const make=(k,old)=>{const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 64 64');s.setAttribute('aria-hidden','true');s.setAttribute('fill','none');s.setAttribute('stroke','none');s.setAttribute('class',((old&&old.getAttribute&&old.getAttribute('class'))||'')+' n59-override');const r=old&&old.getBoundingClientRect?old.getBoundingClientRect():null;const w=r&&r.width>0?r.width:64,h=r&&r.height>0?r.height:64;s.style.width=w+'px';s.style.height=h+'px';s.style.flex='none';s.innerHTML=ART[k].replace(/__ID__/g,'n59a'+(++n));return s;};
+const patch=()=>{try{document.querySelectorAll('li.ingredient').forEach(li=>{const label=li.lastElementChild;if(!label)return;const k=norm(label.textContent);if(!ART[k])return;const first=li.firstElementChild;if(first&&first.classList.contains('n59-override'))return;const hasOld=first&&first!==label;const s=make(k,hasOld?first:null);if(hasOld)first.replaceWith(s);else li.prepend(s);});}catch(e){console.error(e);}};
+let q=0;
+const sched=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;patch();});};
+new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',sched);
+sched();
+})();
