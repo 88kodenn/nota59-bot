@@ -229,6 +229,7 @@ def main():
         'note-realistic-icons.js',
         'brand_ui.js',
         'web_orders.js',
+        'web_newyear.js',
     )
 
     scripts = b''.join(
