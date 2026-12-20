@@ -38,9 +38,12 @@ IMAGE_FILES = {
     'Tom Ford Grey Vetiver EDP': 'Tom ford grey vetiver .JPG',
     'Tom Ford Neroli Portofino EDP': 'Tom ford neroli portofino.JPG',
     'Tom Ford Noir Extreme EDP': 'Tom ford noir extreme .JPG',
-    'Tom Ford Ombré Leather EDP': 'Tom ford ombré leather .JPG',
+    'Tom Ford Ombré Leather EDP': 'Tom ford ombré leather .JPG',
     'Tom Ford Soleil Blanc EDP': 'Tom ford soleil blanc .JPG',
     'Xerjoff Naxos': 'Xerjoff Naxos .JPG',
+    'Louis Vuitton Rain Tea': 'Rain tea.JPG',
+    'Clive Christian Matsukita': 'Matsukita .PNG',
+    'Tom Ford Black Orchid Reserve': 'Black orchid.JPG',
 }
 
 # Match full fragrance suffixes where catalogue names may include house prefixes.
@@ -55,7 +58,7 @@ IMAGE_SUFFIXES = {
     'dior sauvage edt': 'Dior Sauvage .JPG',
 }
 
-IMAGE_BASE = 'https://raw.githubusercontent.com/88kodenn/nota59-bot/refs/heads/feature/orders-mvp/'
+IMAGE_BASE = 'https://raw.githubusercontent.com/88kodenn/nota59-bot/refs/heads/main/'
 IMAGE_OVERRIDES = {name: IMAGE_BASE + quote(filename, safe='') for name, filename in IMAGE_FILES.items()}
 
 
