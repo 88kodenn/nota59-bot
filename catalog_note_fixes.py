@@ -38,7 +38,7 @@ IMAGE_FILES = {
     'Tom Ford Grey Vetiver EDP': 'Tom ford grey vetiver .JPG',
     'Tom Ford Neroli Portofino EDP': 'Tom ford neroli portofino.JPG',
     'Tom Ford Noir Extreme EDP': 'Tom ford noir extreme .JPG',
-    'Tom Ford Ombré Leather EDP': 'Tom ford ombré leather .JPG',
+    'Tom Ford Ombré Leather EDP': 'Tom ford ombré leather .JPG',
     'Tom Ford Soleil Blanc EDP': 'Tom ford soleil blanc .JPG',
     'Xerjoff Naxos': 'Xerjoff Naxos .JPG',
     'Louis Vuitton Rain Tea': 'Rain tea.JPG',
