@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 from catalog_note_fixes import apply_note_fixes
 import orders
+import order_cancel
 
 BASE = Path(__file__).resolve().parent
 logger = logging.getLogger('catalog.app')
@@ -329,6 +330,7 @@ def main():
         'note-realistic-icons.js',
         'brand_ui.js',
         'web_orders.js',
+        'web_order_cancel.js',
         'web_newyear.js',
     )
 
@@ -463,6 +465,20 @@ photo.src='/assets/nota59-banner.jpg?v=cd5b4d08';hero.prepend(photo);hero.queryS
                         seller_chat_id,
                     )
                     self._json(201, result)
+                    return
+
+                if path.startswith('/api/orders/') and path.endswith('/cancel'):
+                    payload = self._read_json()
+                    if not isinstance(payload, dict):
+                        raise ValueError('Некорректный запрос отмены')
+                    order_number = path.removeprefix('/api/orders/').removesuffix('/cancel')
+                    result = order_cancel.cancel_order(
+                        order_number,
+                        payload.get('initData'),
+                        bot_token,
+                        seller_chat_id,
+                    )
+                    self._json(200, result)
                     return
 
                 if path.startswith('/api/orders/') and path.endswith('/status'):
